@@ -1,0 +1,8 @@
+{
+  "files.associations": {
+    "rush.json": "jsonc",
+    "rush-alerts.json": "jsonc",
+    "rush-project.json": "jsonc",
+    "**/common/config/rush/**/*.json": "jsonc"
+  }
+}

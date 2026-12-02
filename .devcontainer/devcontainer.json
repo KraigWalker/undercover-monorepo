@@ -1,0 +1,20 @@
+{
+  "name": "UnderCover",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "node",
+  "forwardPorts": [3000, 3001, 3002, 3333, 6006],
+  "portsAttributes": {
+    "3000": { "label": "Website" },
+    "3001": { "label": "Onboarding" },
+    "3002": { "label": "Dashboard" },
+    "3333": { "label": "Sanity Studio" },
+    "6006": { "label": "Storybook" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}
