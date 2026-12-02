@@ -474,5 +474,18 @@
     //   "reviewCategory": "tools",
     //   "tags": [ "tools" ]
     // }
+
+    {
+      "packageName": "@undercover/website",
+      "projectFolder": "apps/website"
+    },
+    {
+      "packageName": "@undercover/onboarding",
+      "projectFolder": "apps/onboarding"
+    },
+    {
+      "packageName": "@undercover/dashboard",
+      "projectFolder": "apps/dashboard"
+    }
   ]
 }
