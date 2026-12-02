@@ -31,4 +31,22 @@ undercover-monorepo/
 └── README.md
 ```
 
+## Local development
+
+Open the repository in the devcontainer. From an app directory, run `rushx dev` for HTTP. This works without certificate setup.
+
+| App | Directory | Port |
+| --- | --- | --- |
+| Website | `apps/website` | `3000` |
+| Onboarding | `apps/onboarding` | `3001` |
+| Dashboard | `apps/dashboard` | `3002` |
+
+### Optional local HTTPS
+
+1. Install the [Rush Stack Debug Certificate Manager extension](https://marketplace.visualstudio.com/items?itemName=ms-RushStack.debug-certificate-manager) in desktop VS Code on the host.
+2. With the devcontainer open, run **Debug Certificate Manager: Ensure and Sync TLS Certificates** from the Command Palette. Choose **Create and Trust** if prompted and approve the host trust prompt. The extension syncs the certificate and server key into the ignored `.certificates/` directory. All three apps use the same files. On a Linux host, follow the extension's instructions to trust the CA in your browser or system trust store.
+3. Stop the app's HTTP server if it is running. From the same app directory, run `rushx dev:https` and open `https://localhost` on that app's port. For example, open [https://localhost:3000](https://localhost:3000) for the website.
+
+Run the sync command again if the files are missing or the certificate expires. To return to HTTP, stop the HTTPS server and run `rushx dev`.
+
 ## Technical Asks

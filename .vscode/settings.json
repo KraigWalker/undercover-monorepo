@@ -4,5 +4,6 @@
     "rush-alerts.json": "jsonc",
     "rush-project.json": "jsonc",
     "**/common/config/rush/**/*.json": "jsonc"
-  }
+  },
+  "debugCertificateManager.autoSync": false
 }

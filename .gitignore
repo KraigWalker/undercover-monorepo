@@ -96,8 +96,12 @@ jspm_packages/
 # Visual Studio Code
 .vscode/*
 !.vscode/settings.json
+!.vscode/debug-certificate-manager.json
 !.vscode/tasks.json
 !.vscode/launch.json
+
+# Local development TLS certificates and keys
+/.certificates/
 
 # Rush temporary files
 common/deploy/
