@@ -5,6 +5,7 @@
   },
   "remoteUser": "node",
   "forwardPorts": [3000, 3001, 3002, 3333, 6006],
+  "postCreateCommand": "node common/scripts/install-run-rush.js install",
   "portsAttributes": {
     "3000": { "label": "Website" },
     "3001": { "label": "Onboarding" },
