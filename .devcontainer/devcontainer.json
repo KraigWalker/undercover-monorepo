@@ -4,13 +4,16 @@
     "dockerfile": "Dockerfile"
   },
   "remoteUser": "node",
-  "forwardPorts": [3000, 3001, 3002, 3333, 6006],
+  "forwardPorts": [3000, 3001, 3002, 3333, 3443, 3444, 3445, 6006],
   "postCreateCommand": "node common/scripts/install-run-rush.js install",
   "portsAttributes": {
     "3000": { "label": "Website" },
     "3001": { "label": "Onboarding" },
     "3002": { "label": "Dashboard" },
     "3333": { "label": "Sanity Studio" },
+    "3443": { "label": "Website (HTTPS)", "protocol": "https" },
+    "3444": { "label": "Onboarding (HTTPS)", "protocol": "https" },
+    "3445": { "label": "Dashboard (HTTPS)", "protocol": "https" },
     "6006": { "label": "Storybook" }
   },
   "customizations": {
