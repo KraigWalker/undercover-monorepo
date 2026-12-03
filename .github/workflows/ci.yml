@@ -23,6 +23,29 @@ jobs:
           BASE_BRANCH: ${{ github.base_ref }}
         run: node common/scripts/install-run-rush.js change --verify --no-fetch --target-branch "origin/$BASE_BRANCH"
       - name: Validate and install the Rush lockfile
+        id: rush-install
+        continue-on-error: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
         run: node common/scripts/install-run-rush.js install
+      - name: Refresh the Rush lockfile for Dependabot
+        id: rush-update
+        if: steps.rush-install.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+        run: |
+          node common/scripts/install-run-rush.js update
+          git diff --binary HEAD -- common/config/rush/pnpm-lock.yaml common/config/rush/repo-state.json > "$RUNNER_TEMP/rush-lockfile.patch"
+          if [ -s "$RUNNER_TEMP/rush-lockfile.patch" ]; then
+            echo 'has-patch=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload the Rush lockfile patch
+        if: steps.rush-update.outputs.has-patch == 'true'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rush-lockfile
+          path: ${{ runner.temp }}/rush-lockfile.patch
+          if-no-files-found: error
       - name: Build the apps
         run: node common/scripts/install-run-rush.js rebuild
+      - name: Require the Rush lockfile changes in the PR
+        if: steps.rush-update.outputs.has-patch == 'true'
+        run: |
+          echo '::error::Commit the updated Rush lockfile to this PR. Download the rush-lockfile artifact and run git apply rush-lockfile.patch, or run rush update locally.'
+          exit 1
