@@ -53,10 +53,10 @@ Run the sync command again if the files are missing or the certificate expires. 
 
 Use three Amplify Gen 3 apps on **Basic**. Each uses the built-in `preview` environment to test releases and `production` for live traffic. These are the two environments included per app on Basic. [Amplify environments](https://docs.aws.amazon.com/amplify/latest/userguide/multi-environments.html)
 
-| Amplify environment | Git branch | Public website hostname |
-| ------------------- | ---------- | ----------------------- |
-| `preview` | `preview` | `preview.undercover.kraig.social` |
-| `production` | `main` | `undercover.kraig.social` |
+| Amplify environment | Git branch | Public website hostname           |
+| ------------------- | ---------- | --------------------------------- |
+| `preview`           | `preview`  | `preview.undercover.kraig.social` |
+| `production`        | `main`     | `undercover.kraig.social`         |
 
 Both domains attach to the website app. Its Next.js rewrites forward `/signup` and `/dashboard`, including nested paths and assets, to the other apps. The browser keeps the website hostname.
 
@@ -76,5 +76,3 @@ Both domains attach to the website app. Its Next.js rewrites forward `/signup` a
 Basic is $0 per month with no overage option. The build and compute allowances are shared across all three apps. Keep DNS in Cloudflare to avoid a new Route 53 hosted zone. CloudWatch runtime logs are billed separately above their free allowance. Keep optional access and firewall logging off if you don't need it, and check AWS billing as well as Amplify usage. [Amplify pricing and limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html)
 
 To build an Amplify bundle locally, run `rush install` at the repository root, then `rushx build:amplify` from an app directory in the devcontainer. To exercise the website rewrites locally, start all three apps and set the website's origin variables to `http://localhost:3001` and `http://localhost:3002`.
-
-## Technical Asks
