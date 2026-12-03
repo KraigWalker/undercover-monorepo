@@ -53,7 +53,9 @@ Run the sync command again if the files are missing or the certificate expires. 
 
 Dependabot checks app dependencies, GitHub Actions, and devcontainer features weekly. It groups version updates for the same npm package across apps so you can review shared dependency changes together.
 
-Rush owns the shared `common/config/rush/pnpm-lock.yaml`. For an npm update PR, check that all affected app manifests use the same version, then run `rush update` from the repository root and include the resulting Rush lockfile in the PR. Review related packages together when they need compatible versions, such as `react` and `react-dom`. CI runs `rush install` against the committed lockfile and rejects missing lockfile updates or mismatched dependency versions.
+Rush owns the shared `common/config/rush/pnpm-lock.yaml`. CI starts with `rush install` against the committed lockfile. If that fails on a Dependabot PR, CI tries `rush update`, uploads any lockfile changes as the `rush-lockfile` artifact, and builds the apps with those changes. The merge check stays red until the changes are committed to the PR. Download and extract the artifact, then run `git apply rush-lockfile.patch` from the PR checkout. You can also run `rush update` locally.
+
+Check that all affected app manifests use the same version before updating the lockfile. Review related packages together when they need compatible versions, such as `react` and `react-dom`.
 
 ## AWS Amplify deployment
 
