@@ -58,7 +58,7 @@ Use three Amplify Gen 3 apps on **Basic**. Each uses the built-in `preview` envi
 | `preview`           | `preview`  | `preview.undercover.kraig.social` |
 | `production`        | `main`     | `undercover.kraig.social`         |
 
-Both domains attach to the website app. Its Next.js rewrites forward `/signup` and `/dashboard`, including nested paths and assets, to the other apps. The browser keeps the website hostname.
+Both domains attach to the `website` app. Its Next.js rewrites forward `/signup` and `/dashboard`, including nested paths and assets, to the other apps. The browser keeps the website hostname.
 
 1. Confirm you are on **Amplify Gen 3 → Basic** in the intended AWS account. Use AWS CLI v2 with `aws amplifygen3 help` and sign in before creating the apps. [Amplify Next.js setup](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html)
 2. From the repository root, run the following to create each app with its own build directory. You may need to authorise the GitHub connection.
