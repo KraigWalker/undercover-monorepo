@@ -33,13 +33,13 @@ undercover-monorepo/
 
 ## Local development
 
-Open the repository in the devcontainer. From an app directory, run `rushx dev` for HTTP. This works without certificate setup.
+Open the repository in the Node.js 24 devcontainer. From an app directory, run `rushx dev` for HTTP. This works without certificate setup.
 
-| App | Directory | HTTP port | HTTPS port |
-| --- | --- | --- | --- |
-| Website | `apps/website` | `3000` | `3443` |
-| Onboarding | `apps/onboarding` | `3001` | `3444` |
-| Dashboard | `apps/dashboard` | `3002` | `3445` |
+| App        | Directory         | HTTP port | HTTPS port |
+| ---------- | ----------------- | --------- | ---------- |
+| Website    | `apps/website`    | `3000`    | `3443`     |
+| Onboarding | `apps/onboarding` | `3001`    | `3444`     |
+| Dashboard  | `apps/dashboard`  | `3002`    | `3445`     |
 
 ### Optional local HTTPS
 
@@ -48,5 +48,11 @@ Open the repository in the devcontainer. From an app directory, run `rushx dev` 
 3. Stop the app's HTTP server if it is running. From the same app directory, run `rushx dev:https`. Open the app from the VS Code **Ports** view using the row labelled **HTTPS**, or visit its HTTPS address directly. The website uses [https://localhost:3443](https://localhost:3443).
 
 Run the sync command again if the files are missing or the certificate expires. To return to HTTP, stop the HTTPS server and run `rushx dev`.
+
+## AWS Amplify preview
+
+Website, onboarding, and dashboard each have an `amplify.jsonc` for AWS Amplify Gen 3. Create a separate Amplify app for each site and set its root directory to `apps/website`, `apps/onboarding`, or `apps/dashboard`. Each config installs the locked dependencies with Rush from the repository root and runs the Next.js adapter from the app directory. Amplify builds and runs server-side code on Node.js 24.
+
+To configure a preview in AWS, follow the [Amplify Next.js guide](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html). When creating an app from the repository root, pass its directory with `--filter`, for example `--filter apps/onboarding`. The [Amplify CLI reference](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/app/create.html) explains how the filter sets the build directory.
 
 ## Technical Asks
