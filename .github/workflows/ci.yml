@@ -4,16 +4,21 @@ name: CI
     branches: [main, preview]
   pull_request:
     branches: [main, preview]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DEPENDABOT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'dependabot/') }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+          # Generate the lockfile against the exact commit the publisher will update.
+          ref: ${{ env.DEPENDABOT_PR == 'true' && github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
@@ -24,28 +29,32 @@ jobs:
         run: node common/scripts/install-run-rush.js change --verify --no-fetch --target-branch "origin/$BASE_BRANCH"
       - name: Validate and install the Rush lockfile
         id: rush-install
-        continue-on-error: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
+        continue-on-error: ${{ env.DEPENDABOT_PR == 'true' }}
         run: node common/scripts/install-run-rush.js install
       - name: Refresh the Rush lockfile for Dependabot
         id: rush-update
-        if: steps.rush-install.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+        if: steps.rush-install.outcome == 'failure' && env.DEPENDABOT_PR == 'true'
         run: |
           node common/scripts/install-run-rush.js update
-          git diff --binary HEAD -- common/config/rush/pnpm-lock.yaml common/config/rush/repo-state.json > "$RUNNER_TEMP/rush-lockfile.patch"
-          if [ -s "$RUNNER_TEMP/rush-lockfile.patch" ]; then
-            echo 'has-patch=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Upload the Rush lockfile patch
-        if: steps.rush-update.outputs.has-patch == 'true'
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: rush-lockfile
-          path: ${{ runner.temp }}/rush-lockfile.patch
-          if-no-files-found: error
+          mkdir -p "$RUNNER_TEMP/rush-lockfile-files"
+          for file in pnpm-lock.yaml repo-state.json; do
+            path="common/config/rush/$file"
+            if ! git diff --quiet HEAD -- "$path"; then
+              cp "$path" "$RUNNER_TEMP/rush-lockfile-files/$file"
+              echo 'changed=true' >> "$GITHUB_OUTPUT"
+            fi
+          done
       - name: Build the apps
         run: node common/scripts/install-run-rush.js rebuild
-      - name: Require the Rush lockfile changes in the PR
-        if: steps.rush-update.outputs.has-patch == 'true'
+      - name: Send the verified lockfile to the publisher
+        if: steps.rush-update.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rush-lockfile-files
+          path: ${{ runner.temp }}/rush-lockfile-files/
+          if-no-files-found: error
+      - name: Wait for the lockfile commit
+        if: steps.rush-update.outputs.changed == 'true'
         run: |
-          echo '::error::Commit the updated Rush lockfile to this PR. Download the rush-lockfile artifact and run git apply rush-lockfile.patch, or run rush update locally.'
+          echo '::notice::Publish Rush lockfile will commit the verified files and start CI on the new commit.'
           exit 1
