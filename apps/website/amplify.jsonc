@@ -1,0 +1,8 @@
+{
+  "name": "undercover-website",
+  "deploy": {
+    "install": "cd ../.. && node common/scripts/install-run-rush.js install",
+    "build": "node ../../common/scripts/install-run-rushx.js build:amplify",
+    "output_directory": ".amplify"
+  }
+}

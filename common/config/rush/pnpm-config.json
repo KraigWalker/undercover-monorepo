@@ -82,7 +82,7 @@
    *
    * The default value is 0 (disabled).
    */
-  // "minimumReleaseAgeMinutes": 1440,
+  "minimumReleaseAgeMinutes": 0,
 
   /**
    * An array of package names or patterns to exclude from the minimumReleaseAgeMinutes check.
@@ -348,7 +348,10 @@
   //"globalNeverBuiltDependencies": [
   // "fsevents"
   //],
-  "globalAllowBuilds": {},
+  "globalAllowBuilds": {
+    // The Amplify Next.js adapter uses this version to bundle its runtime.
+    "esbuild@0.25.4": true
+  },
 
   /**
    * The `globalOnlyBuiltDependencies` setting specifies which dependencies are permitted to run

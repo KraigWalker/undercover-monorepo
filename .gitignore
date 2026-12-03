@@ -104,6 +104,9 @@ jspm_packages/
 # Local development TLS certificates and keys
 /.certificates/
 
+# Amplify build output
+/apps/*/.amplify/
+
 # Rush temporary files
 common/deploy/
 common/temp/

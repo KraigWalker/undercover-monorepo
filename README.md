@@ -51,7 +51,9 @@ Run the sync command again if the files are missing or the certificate expires. 
 
 ## AWS Amplify preview
 
-Website, onboarding, and dashboard each have an `amplify.jsonc` for AWS Amplify Gen 3. Create a separate Amplify app for each site and set its root directory to `apps/website`, `apps/onboarding`, or `apps/dashboard`. Each config installs the locked dependencies with Rush from the repository root and runs the Next.js adapter from the app directory. Amplify builds and runs server-side code on Node.js 24.
+Website, onboarding, and dashboard each have an `amplify.jsonc` for AWS Amplify Gen 3. Create a separate Amplify app for each site and set its root directory to `apps/website`, `apps/onboarding`, or `apps/dashboard`. Each config installs dependencies from the shared Rush lockfile, then runs the app's `build:amplify` script with the locked Next.js adapter. Amplify builds and runs server-side code on Node.js 24.
+
+To build an Amplify bundle locally, run `rush install` at the repository root, then `rushx build:amplify` from the app directory in the devcontainer.
 
 To configure a preview in AWS, follow the [Amplify Next.js guide](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html). When creating an app from the repository root, pass its directory with `--filter`, for example `--filter apps/onboarding`. The [Amplify CLI reference](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/app/create.html) explains how the filter sets the build directory.
 
