@@ -3,6 +3,11 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
+  "features": {
+    "ghcr.io/devcontainers/features/aws-cli:1": {
+      "version": "2.43.2"
+    }
+  },
   "remoteUser": "node",
   "forwardPorts": [3000, 3001, 3002, 3333, 3443, 3444, 3445, 6006],
   "postCreateCommand": "node common/scripts/install-run-rush.js install",
