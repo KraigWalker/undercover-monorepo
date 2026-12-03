@@ -2,6 +2,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  basePath: "/dashboard",
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

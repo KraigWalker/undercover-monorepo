@@ -35,11 +35,11 @@ undercover-monorepo/
 
 Open the repository in the Node.js 24 devcontainer. From an app directory, run `rushx dev` for HTTP. This works without certificate setup.
 
-| App        | Directory         | HTTP port | HTTPS port |
-| ---------- | ----------------- | --------- | ---------- |
-| Website    | `apps/website`    | `3000`    | `3443`     |
-| Onboarding | `apps/onboarding` | `3001`    | `3444`     |
-| Dashboard  | `apps/dashboard`  | `3002`    | `3445`     |
+| App        | Directory         | Path         | HTTP port | HTTPS port |
+| ---------- | ----------------- | ------------ | --------- | ---------- |
+| Website    | `apps/website`    | `/`          | `3000`    | `3443`     |
+| Onboarding | `apps/onboarding` | `/signup`    | `3001`    | `3444`     |
+| Dashboard  | `apps/dashboard`  | `/dashboard` | `3002`    | `3445`     |
 
 ### Optional local HTTPS
 
@@ -49,12 +49,32 @@ Open the repository in the Node.js 24 devcontainer. From an app directory, run `
 
 Run the sync command again if the files are missing or the certificate expires. To return to HTTP, stop the HTTPS server and run `rushx dev`.
 
-## AWS Amplify preview
+## AWS Amplify deployment
 
-Website, onboarding, and dashboard each have an `amplify.jsonc` for AWS Amplify Gen 3. Create a separate Amplify app for each site and set its root directory to `apps/website`, `apps/onboarding`, or `apps/dashboard`. Each config installs dependencies from the shared Rush lockfile, then runs the app's `build:amplify` script with the locked Next.js adapter. Amplify builds and runs server-side code on Node.js 24.
+Use three Amplify Gen 3 apps on **Basic**. Each uses the built-in `preview` environment to test releases and `production` for live traffic. These are the two environments included per app on Basic. [Amplify environments](https://docs.aws.amazon.com/amplify/latest/userguide/multi-environments.html)
 
-To build an Amplify bundle locally, run `rush install` at the repository root, then `rushx build:amplify` from the app directory in the devcontainer.
+| Amplify environment | Git branch | Public website hostname |
+| ------------------- | ---------- | ----------------------- |
+| `preview` | `preview` | `preview.undercover.kraig.social` |
+| `production` | `main` | `undercover.kraig.social` |
 
-To configure a preview in AWS, follow the [Amplify Next.js guide](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html). When creating an app from the repository root, pass its directory with `--filter`, for example `--filter apps/onboarding`. The [Amplify CLI reference](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/app/create.html) explains how the filter sets the build directory.
+Both domains attach to the website app. Its Next.js rewrites forward `/signup` and `/dashboard`, including nested paths and assets, to the other apps. The browser keeps the website hostname.
+
+1. Confirm you are on **Amplify Gen 3 → Basic** in the intended AWS account. Use AWS CLI v2 with `aws amplifygen3 help` and sign in before creating the apps. [Amplify Next.js setup](https://docs.aws.amazon.com/amplify/latest/userguide/getting-started-next.html)
+2. From the repository root, run the following to create each app with its own build directory. You may need to authorise the GitHub connection.
+
+   ```bash
+   for app in website onboarding dashboard; do
+     aws amplifygen3 create --name "undercover-$app" --git . --filter "apps/$app" --git-branch main
+   done
+   ```
+
+3. Publish a `preview` branch on GitHub. In each app's environment settings, set `preview` to track only that branch and `production` to track `main`. Keep pull request builds off to conserve the shared build allowance. Deploy onboarding and dashboard to both environments first. Check `/signup` and `/dashboard` on their direct Amplify URLs.
+4. In the **website app's** environment variables, set `UNDERCOVER_ONBOARDING_ORIGIN` and `UNDERCOVER_DASHBOARD_ORIGIN` to the respective stable Amplify environment URLs. Include `https://` and omit the path. Use the preview origins for `preview` and the production origins for `production`. Deploy the website after setting them, because Next.js reads these values at build time. `aws amplifygen3 env get` shows the stable environment URL. [Amplify environment URLs](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-your-app-serving-traffic.html)
+5. Add `preview.undercover.kraig.social` to the website's `preview` environment and `undercover.kraig.social` to its `production` environment. Choose **Manually managed** DNS. Add the validation and routing records that Amplify returns to the existing `kraig.social` zone in Cloudflare as **DNS only**. Amplify provisions the HTTPS certificates. Check all three paths on the preview domain before adding the production domain. [Amplify custom domains](https://docs.aws.amazon.com/amplify/latest/userguide/custom-domains.html)
+
+Basic is $0 per month with no overage option. The build and compute allowances are shared across all three apps. Keep DNS in Cloudflare to avoid a new Route 53 hosted zone. CloudWatch runtime logs are billed separately above their free allowance. Keep optional access and firewall logging off if you don't need it, and check AWS billing as well as Amplify usage. [Amplify pricing and limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html)
+
+To build an Amplify bundle locally, run `rush install` at the repository root, then `rushx build:amplify` from an app directory in the devcontainer. To exercise the website rewrites locally, start all three apps and set the website's origin variables to `http://localhost:3001` and `http://localhost:3002`.
 
 ## Technical Asks
