@@ -49,6 +49,12 @@ Open the repository in the Node.js 24 devcontainer. From an app directory, run `
 
 Run the sync command again if the files are missing or the certificate expires. To return to HTTP, stop the HTTPS server and run `rushx dev`.
 
+## Dependency updates
+
+Dependabot checks app dependencies, GitHub Actions, and devcontainer features weekly. It groups version updates for the same npm package across apps so you can review shared dependency changes together.
+
+Rush owns the shared `common/config/rush/pnpm-lock.yaml`. For an npm update PR, check that all affected app manifests use the same version, then run `rush update` from the repository root and include the resulting Rush lockfile in the PR. Review related packages together when they need compatible versions, such as `react` and `react-dom`. CI runs `rush install` against the committed lockfile and rejects missing lockfile updates or mismatched dependency versions.
+
 ## AWS Amplify deployment
 
 Use three Amplify Gen 3 apps on **Basic**. Each uses the built-in `preview` environment to test releases and `production` for live traffic. These are the two environments included per app on Basic. [Amplify environments](https://docs.aws.amazon.com/amplify/latest/userguide/multi-environments.html)
