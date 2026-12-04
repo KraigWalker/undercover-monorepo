@@ -20,7 +20,9 @@ undercover-monorepo/
 │   ├── studio/           # Sanity content editor
 │   └── storybook/        # Component documentation
 ├── packages/
-│   ├── ui/               # Shared React components
+│   ├── ui/               # Umbrella package re-exporting UI components
+│   ├── button/           # @undercover-ui/button component package
+│   ├── text/             # @undercover-ui/text component package
 │   ├── content/          # Sanity client and queries
 │   └── contracts/        # Shared API schemas and types
 ├── services/
@@ -32,6 +34,10 @@ undercover-monorepo/
 ```
 
 ## Local development
+
+The shared UI library uses separate Rush projects for each component and an
+umbrella `@undercover/ui` package. See [UI package development](packages/ui/README.md)
+for imports, builds, and adding components.
 
 Open the repository in the Node.js 24 devcontainer. From an app directory, run `rushx dev` for HTTP. This works without certificate setup.
 

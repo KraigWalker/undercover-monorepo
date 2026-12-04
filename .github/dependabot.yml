@@ -5,6 +5,9 @@ updates:
       - /apps/dashboard
       - /apps/onboarding
       - /apps/website
+      - /packages/ui
+      - /packages/button
+      - /packages/text
     schedule:
       interval: weekly
     cooldown:

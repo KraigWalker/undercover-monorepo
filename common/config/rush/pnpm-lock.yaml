@@ -112,6 +112,49 @@ importers:
         specifier: ^7
         version: 7.0.2
 
+  ../../packages/button:
+    devDependencies:
+      '@types/react':
+        specifier: ^19
+        version: 19.3.3
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: ^7
+        version: 7.0.2
+
+  ../../packages/text:
+    devDependencies:
+      '@types/react':
+        specifier: ^19
+        version: 19.3.3
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: ^7
+        version: 7.0.2
+
+  ../../packages/ui:
+    dependencies:
+      '@undercover-ui/button':
+        specifier: workspace:^
+        version: link:../button
+      '@undercover-ui/text':
+        specifier: workspace:^
+        version: link:../text
+    devDependencies:
+      '@types/react':
+        specifier: ^19
+        version: 19.3.3
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      typescript:
+        specifier: ^7
+        version: 7.0.2
+
 packages:
 
   '@ast-grep/napi-darwin-arm64@0.40.5':

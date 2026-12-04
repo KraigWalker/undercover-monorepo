@@ -486,6 +486,18 @@
     {
       "packageName": "@undercover/dashboard",
       "projectFolder": "apps/dashboard"
+    },
+    {
+      "packageName": "@undercover/ui",
+      "projectFolder": "packages/ui"
+    },
+    {
+      "packageName": "@undercover-ui/button",
+      "projectFolder": "packages/button"
+    },
+    {
+      "packageName": "@undercover-ui/text",
+      "projectFolder": "packages/text"
     }
   ]
 }
