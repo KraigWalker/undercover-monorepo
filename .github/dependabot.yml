@@ -5,6 +5,7 @@ updates:
       - /apps/dashboard
       - /apps/onboarding
       - /apps/website
+      - /apps/storybook
       - /packages/ui
       - /packages/button
       - /packages/text

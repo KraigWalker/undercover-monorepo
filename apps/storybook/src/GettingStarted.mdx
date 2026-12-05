@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Getting started" />
+
+# UnderCover UI
+
+This is the documentation and workbench for UnderCover's shared React components.
+Browse **Components** for individual APIs and states, or **Composition** for examples
+that combine components.
+
+## Using the library
+
+Use the umbrella package when working with several components:
+
+```tsx
+import { Button, Text } from '@undercover/ui';
+
+<Button><Text>Continue</Text></Button>
+```
+
+Individual components are also available from their own packages:
+
+```tsx
+import { Button } from '@undercover-ui/button';
+import { Text } from '@undercover-ui/text';
+```
+
+Declare each imported package as a direct dependency in the consuming project.
+Components currently use native browser styling. They accept native HTML props,
+including `className`, `style`, and React 19 refs.
+
+## Working on components
+
+Use **Controls** to change props and **Actions** to inspect button clicks. The
+**Accessibility** panel checks the selected example. It supplements keyboard and
+screen reader testing.
+
+Edit a component in `packages/button/src` or `packages/text/src` to see the
+preview update. Stories live in `apps/storybook/src/stories`. Add a story for
+each meaningful state when adding a component.

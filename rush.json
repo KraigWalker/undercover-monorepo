@@ -488,6 +488,10 @@
       "projectFolder": "apps/dashboard"
     },
     {
+      "packageName": "@undercover/storybook",
+      "projectFolder": "apps/storybook"
+    },
+    {
       "packageName": "@undercover/ui",
       "projectFolder": "packages/ui"
     },

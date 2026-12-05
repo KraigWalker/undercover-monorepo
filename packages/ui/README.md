@@ -14,6 +14,10 @@ This follows [React Spectrum's package model](https://react-spectrum.adobe.com/v
 The initial components forward native props and React 19 refs. They have no
 library styles yet; consumers can pass `className` and `style`.
 
+The [Storybook app](../../apps/storybook/README.md) provides documentation and a
+workbench for component states. Run `rushx dev` in `apps/storybook` to open it
+on port 6006; source edits update its previews directly.
+
 ## Using components
 
 Add the umbrella to a consuming Rush project's `dependencies`:
@@ -60,7 +64,8 @@ declared in `package.json`. For an individual component, use
 Imports resolve to `dist`, so rebuild affected UI packages after editing them.
 For an app that depends on the UI library, `rush build --to <app-package-name>`
 builds its UI dependencies first. Build UI dependencies before starting an app's
-development server. The apps do not consume the library yet.
+development server. Storybook consumes the library; the website, onboarding, and
+dashboard apps do not consume it yet.
 
 ## Adding a component
 

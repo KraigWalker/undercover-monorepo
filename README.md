@@ -47,6 +47,11 @@ Open the repository in the Node.js 24 devcontainer. From an app directory, run `
 | Onboarding | `apps/onboarding` | `/signup`    | `3001`    | `3444`     |
 | Dashboard  | `apps/dashboard`  | `/dashboard` | `3002`    | `3445`     |
 
+Storybook 11 is the UI documentation and workbench hub, with live component
+previews, controls, and accessibility checks. Run `rushx dev` in `apps/storybook`
+and open <http://localhost:6006>. See [Storybook development](apps/storybook/README.md)
+for builds and adding stories.
+
 ### Optional local HTTPS
 
 1. Install the [Rush Stack Debug Certificate Manager extension](https://marketplace.visualstudio.com/items?itemName=ms-RushStack.debug-certificate-manager) in desktop VS Code on the host.
