@@ -1,5 +1,5 @@
 name: CI
-'on':
+"on":
   push:
     branches: [main, preview]
   pull_request:
@@ -21,7 +21,7 @@ jobs:
           ref: ${{ env.DEPENDABOT_PR == 'true' && github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '24'
+          node-version: "24"
       - name: Verify Change Logs
         if: github.event_name == 'pull_request'
         env:
@@ -58,3 +58,189 @@ jobs:
         run: |
           echo '::notice::Publish Rush lockfile will commit the verified files and start CI on the new commit.'
           exit 1
+
+  deploy-preview:
+    name: Deploy preview
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/preview' &&
+      (github.event_name == 'push' ||
+       github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+
+    permissions:
+      id-token: write
+
+    environment:
+      name: preview
+      url: ${{ vars.WEBSITE_URL }}
+
+    concurrency:
+      group: amplify-preview
+      cancel-in-progress: false
+
+    env:
+      AWS_PAGER: ""
+      WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+
+    steps:
+      - name: Install current AWS CLI
+        run: |
+          curl -fsSL https://awscli.amazonaws.com/v2/install.sh \
+            -o "$RUNNER_TEMP/install-aws-cli.sh"
+          bash "$RUNNER_TEMP/install-aws-cli.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate to AWS
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy the three preview apps
+        run: |
+          for app in undercover-onboarding undercover-dashboard undercover-website; do
+            deployment_id=$(aws amplifygen3-api create-deployment \
+              --app-name "$app" \
+              --environment-name preview \
+              --source-config "GitSource={GitRef=$GITHUB_SHA}" \
+              --query DeploymentId \
+              --output text)
+
+            echo "$app: deployment $deployment_id"
+
+            for attempt in {1..90}; do
+              status=$(aws amplifygen3-api get-deployment \
+                --app-name "$app" \
+                --environment-name preview \
+                --deployment-id "$deployment_id" \
+                --query Status \
+                --output text)
+
+              echo "$app: $status"
+
+              case "$status" in
+                SUCCEEDED)
+                  break
+                  ;;
+                FAILED|CANCELLED|EXPIRED)
+                  echo "::error::$app deployment ended with $status"
+                  exit 1
+                  ;;
+              esac
+
+              sleep 10
+            done
+
+            if [ "$status" != "SUCCEEDED" ]; then
+              echo "::error::Timed out waiting for $app"
+              exit 1
+            fi
+          done
+
+      - name: Check website routes
+        run: |
+          : "${WEBSITE_URL:?Set WEBSITE_URL on the preview environment}"
+
+          for path in / /signup /dashboard; do
+            echo "Checking ${WEBSITE_URL%/}$path"
+            curl --fail --silent --show-error \
+              --retry 10 --retry-delay 5 --retry-all-errors \
+              --connect-timeout 10 --max-time 30 \
+              --output /dev/null \
+              "${WEBSITE_URL%/}$path"
+          done
+
+  deploy-production:
+    name: Deploy production
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+
+    permissions:
+      id-token: write
+
+    environment:
+      name: production
+      url: ${{ vars.WEBSITE_URL }}
+
+    concurrency:
+      group: amplify-production
+      cancel-in-progress: false
+
+    env:
+      AWS_PAGER: ""
+      WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+
+    steps:
+      - name: Install current AWS CLI
+        run: |
+          curl -fsSL https://awscli.amazonaws.com/v2/install.sh \
+            -o "$RUNNER_TEMP/install-aws-cli.sh"
+          bash "$RUNNER_TEMP/install-aws-cli.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate to AWS
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy the three production apps
+        run: |
+          for app in undercover-onboarding undercover-dashboard undercover-website; do
+            deployment_id=$(aws amplifygen3-api create-deployment \
+              --app-name "$app" \
+              --environment-name production \
+              --source-config "GitSource={GitRef=$GITHUB_SHA}" \
+              --query DeploymentId \
+              --output text)
+
+            echo "$app: deployment $deployment_id"
+
+            for attempt in {1..90}; do
+              status=$(aws amplifygen3-api get-deployment \
+                --app-name "$app" \
+                --environment-name production \
+                --deployment-id "$deployment_id" \
+                --query Status \
+                --output text)
+
+              echo "$app: $status"
+
+              case "$status" in
+                SUCCEEDED)
+                  break
+                  ;;
+                FAILED|CANCELLED|EXPIRED)
+                  echo "::error::$app deployment ended with $status"
+                  exit 1
+                  ;;
+              esac
+
+              sleep 10
+            done
+
+            if [ "$status" != "SUCCEEDED" ]; then
+              echo "::error::Timed out waiting for $app"
+              exit 1
+            fi
+          done
+
+      - name: Check website routes
+        run: |
+          : "${WEBSITE_URL:?Set WEBSITE_URL on the preview environment}"
+
+          for path in / /signup /dashboard; do
+            echo "Checking ${WEBSITE_URL%/}$path"
+            curl --fail --silent --show-error \
+              --retry 10 --retry-delay 5 --retry-all-errors \
+              --connect-timeout 10 --max-time 30 \
+              --output /dev/null \
+              "${WEBSITE_URL%/}$path"
+          done
