@@ -234,7 +234,7 @@ jobs:
 
       - name: Check website routes
         run: |
-          : "${WEBSITE_URL:?Set WEBSITE_URL on the preview environment}"
+          : "${WEBSITE_URL:?Set WEBSITE_URL on the production environment}"
 
           for path in / /signup /dashboard; do
             echo "Checking ${WEBSITE_URL%/}$path"
