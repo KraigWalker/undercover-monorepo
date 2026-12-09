@@ -18,6 +18,13 @@ jobs:
       url: ${{ vars.WEBSITE_URL }}
 
     steps:
+      - name: Install current AWS CLI
+        run: |
+          curl -fsSL https://awscli.amazonaws.com/v2/install.sh \
+            -o "$RUNNER_TEMP/install-aws-cli.sh"
+          bash "$RUNNER_TEMP/install-aws-cli.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Authenticate to AWS
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
@@ -26,3 +33,15 @@ jobs:
 
       - name: Show AWS identity
         run: aws sts get-caller-identity
+
+      - name: Read Amplify preview environments
+        env:
+          AWS_PAGER: ""
+        run: |
+          for app in undercover-onboarding undercover-dashboard undercover-website; do
+            aws amplifygen3-api get-environment \
+              --app-name "$app" \
+              --environment-name preview \
+              --query EnvironmentArn \
+              --output text
+          done
